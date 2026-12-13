@@ -1,0 +1,3 @@
+# Optional semantic vector stack. Install these if model download and disk space are available.
+sentence-transformers>=3.0,<6
+chromadb>=0.5,<2
