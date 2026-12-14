@@ -112,22 +112,22 @@ def ensure_demo_employees():
             seeded=bool(c.execute("SELECT value FROM app_meta WHERE key=?",(marker,)).fetchone())
             employee=c.execute("SELECT id FROM employees WHERE email=?",(demo['email'],)).fetchone()
             if not employee and not seeded:
-                employee_id=str(uuid.uuid4()); stamp=now()
+                employee_id=str(uuid.uuid5(uuid.NAMESPACE_URL,f"reimburseai-demo-employee:{demo['email']}")); stamp=now()
                 c.execute("INSERT INTO employees VALUES(?,?,?,?,?,?,?,?,?,?)",(employee_id,demo['name'],demo['email'],demo['department'],demo['role'],demo['manager'],demo['location'],demo['start'],stamp,stamp))
                 allowance=18
                 leave_details=f"Demo record dated 2026-12-12: annual leave allowance is {allowance} days per year; {demo['used']} days have been used and {demo['remaining']} days remain."
-                c.execute("INSERT INTO employee_records VALUES(?,?,?,?,?,?,?)",(str(uuid.uuid4()),employee_id,"Leave","Annual leave balance",leave_details,"2026-12-12",stamp))
-                c.execute("INSERT INTO employee_records VALUES(?,?,?,?,?,?,?)",(str(uuid.uuid4()),employee_id,"Reimbursement",demo['claim'],demo['claim_details'],demo['claim_date'],stamp))
+                c.execute("INSERT INTO employee_records VALUES(?,?,?,?,?,?,?)",(str(uuid.uuid5(uuid.NAMESPACE_URL,f"reimburseai-demo-record:{demo['email']}:leave")),employee_id,"Leave","Annual leave balance",leave_details,"2026-12-12",stamp))
+                c.execute("INSERT INTO employee_records VALUES(?,?,?,?,?,?,?)",(str(uuid.uuid5(uuid.NAMESPACE_URL,f"reimburseai-demo-record:{demo['email']}:claim")),employee_id,"Reimbursement",demo['claim'],demo['claim_details'],demo['claim_date'],stamp))
                 employee={"id":employee_id}
             if employee and not c.execute("SELECT id FROM user_accounts WHERE login=?",(demo['email'],)).fetchone():
-                c.execute("INSERT INTO user_accounts VALUES(?,?,?,?,?,?)",(str(uuid.uuid4()),demo['email'],"employee",employee['id'],password_hash(demo['password']),now()))
+                c.execute("INSERT INTO user_accounts VALUES(?,?,?,?,?,?)",(str(uuid.uuid5(uuid.NAMESPACE_URL,f"reimburseai-demo-account:{demo['email']}")),demo['email'],"employee",employee['id'],password_hash(demo['password']),now()))
             c.execute("INSERT OR IGNORE INTO app_meta VALUES(?, '1')",(marker,))
 ensure_demo_employees()
 
 def ensure_demo_admin():
     with db() as c:
         if not c.execute("SELECT id FROM user_accounts WHERE role='admin' LIMIT 1").fetchone():
-            c.execute("INSERT INTO user_accounts VALUES(?,?,?,?,?,?)",(str(uuid.uuid4()),"admin@technova.demo","admin",None,password_hash("TechNova!2026"),now()))
+            c.execute("INSERT INTO user_accounts VALUES(?,?,?,?,?,?)",(str(uuid.uuid5(uuid.NAMESPACE_URL,"reimburseai-demo-account:admin@technova.demo")),"admin@technova.demo","admin",None,password_hash("TechNova!2026"),now()))
 ensure_demo_admin()
 
 app = FastAPI(title="ReimburseAI", version="1.0.0", description="TechNova reimbursement policy assistant")
