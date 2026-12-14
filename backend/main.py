@@ -737,7 +737,7 @@ def stage_analytics(request:Request,range:str="all"):
     for row in rows:
         for stage in json.loads(row['metrics']).get('stages',[]):
             name=stage['stage']; current=totals.setdefault(name,{"stage":name,"tokens":0,"cost_usd":0.0,"runs":0,"skipped":0})
-            current['tokens']+=int(stage.get('tokens',0) or 0); current['cost_usd']+=float(stage.get('cost',0) or 0)
+            current['tokens']+=int(stage.get('tokens',0) or 0); current['cost_usd']+=float(stage.get('cost_usd',0) or 0)
             current['runs']+=1
             current['skipped']+=int(stage.get('status')=='skipped')
     return sorted(totals.values(),key=lambda x:x['tokens'],reverse=True)

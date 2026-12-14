@@ -1,4 +1,5 @@
 import os
+import json
 import re
 import tempfile
 import unittest
@@ -150,6 +151,21 @@ class EmployeeAccessTests(unittest.TestCase):
         self.assertEqual(preflight.status_code, 200)
         self.assertEqual(preflight.headers.get("access-control-allow-origin"), "http://localhost:5173")
         self.assertEqual(preflight.headers.get("access-control-allow-credentials"), "true")
+
+    def test_cost_analytics_reads_recorded_stage_costs(self):
+        metrics = {"input_tokens": 100, "stages": [{
+            "stage": "LLM inference", "status": "complete", "tokens": 100, "cost_usd": 0.0125,
+        }]}
+        with main.db() as conn:
+            conn.execute("INSERT INTO executions VALUES(?,?,?,?,?,?,?,?,?,?,?,?)", (
+                "analytics-cost-test", "analytics-session", "test question", "test answer", "baseline",
+                "test-model", main.now(), 500, 0.0125, json.dumps(metrics), "[]", 0,
+            ))
+        response = self.admin.get("/api/analytics/stages")
+        self.assertEqual(response.status_code, 200, response.text)
+        llm = next(row for row in response.json() if row["stage"] == "LLM inference")
+        self.assertEqual(llm["tokens"], 100)
+        self.assertAlmostEqual(llm["cost_usd"], 0.0125)
 
 
 if __name__ == "__main__":
