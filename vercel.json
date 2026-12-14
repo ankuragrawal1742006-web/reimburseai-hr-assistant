@@ -10,6 +10,7 @@
   "routes": [
     { "src": "/api/(.*)", "dest": "/api/index.py?__path=/api/$1" },
     { "src": "/health", "dest": "/api/index.py?__path=/health" },
+    { "src": "/assets/(.*)", "dest": "/api/index.py?__path=/assets/$1" },
     { "handle": "filesystem" },
     { "src": "/(.*)", "dest": "/index.html" }
   ]
