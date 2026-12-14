@@ -437,7 +437,7 @@ def settings(request:Request):
 def login(req:LoginIn,response:Response):
     with db() as c: row=c.execute("SELECT * FROM user_accounts WHERE login=? COLLATE NOCASE",(req.login.strip(),)).fetchone()
     if not row or not check_password(req.password,row['password_hash']): raise HTTPException(401,"The email or password is incorrect.")
-    response.set_cookie("hr_session",issue_session(row['id']),httponly=True,samesite="strict",secure=False,max_age=8*60*60,path="/")
+    response.set_cookie("hr_session",issue_session(row['id']),httponly=True,samesite="strict",secure=os.getenv("VERCEL")=="1",max_age=8*60*60,path="/")
     user=authenticated_user(issue_session(row['id']))
     return {key:user.get(key) for key in ("id","login","role","employee_id","full_name")}
 

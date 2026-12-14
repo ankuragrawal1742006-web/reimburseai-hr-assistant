@@ -1,0 +1,16 @@
+{
+  "buildCommand": "npm --prefix frontend run build",
+  "outputDirectory": "frontend/dist",
+  "installCommand": "uv pip install --python .vercel/python/.venv/bin/python -r requirements.txt && npm --prefix frontend ci",
+  "functions": {
+    "api/index.py": {
+      "includeFiles": "{backend/**,sample_policies/**,frontend/dist/**}"
+    }
+  },
+  "routes": [
+    { "src": "/api/(.*)", "dest": "/api/index.py?__path=/api/$1" },
+    { "src": "/health", "dest": "/api/index.py?__path=/health" },
+    { "handle": "filesystem" },
+    { "src": "/(.*)", "dest": "/index.html" }
+  ]
+}

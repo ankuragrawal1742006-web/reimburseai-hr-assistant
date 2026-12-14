@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { Activity, ArrowDownRight, ArrowUpRight, Bot, Check, ChevronDown, ChevronRight, CircleDollarSign, Clock3, Copy, Database, FileText, Gauge, LayoutDashboard, LifeBuoy, LoaderCircle, MessageSquare, Plus, Send, Settings, ShieldCheck, Sparkles, Upload, Wallet, Zap, Trash2, Menu, X, UsersRound, UserRoundPlus, CalendarDays, LogOut, LockKeyhole, ArrowRight } from 'lucide-react'
 
-const API = import.meta.env.VITE_API_URL || 'http://localhost:8000'
+const API = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:8000' : '')
 async function api(path, options={}) { const res=await fetch(`${API}${path}`,{credentials:'include',...options}); const data=await res.json().catch(()=>({detail:'Unexpected server response'})); if(!res.ok) throw Error(data.detail||`Request failed (${res.status})`); return data }
 const nav=[['Overview',LayoutDashboard],['HR Assistant',MessageSquare],['Employee Records',UsersRound],['Policy Management',FileText],['Cost Analytics',CircleDollarSign],['Evaluation',Gauge],['Settings',Settings]]
 const fmtMoney=(x,currency='USD')=>currency==='INR'?`₹${Number(x||0).toLocaleString('en-IN',{maximumFractionDigits:2})}`:`$${Number(x||0).toFixed(4)}`
